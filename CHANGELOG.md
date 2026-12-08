@@ -1,0 +1,30 @@
+# Changelog
+
+All notable changes to MetaManager Local Business are documented here.
+
+Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
+Versioning follows [Semantic Versioning](https://semver.org/).
+
+---
+
+## [1.0.2] - 2026-12-08
+
+### Fixed
+- Menu and dashboard titles use the plugin name (MetaManager Local Business / Local Business), not site branding
+
+## [1.0.1] - 2026-12-08
+
+### Fixed
+- Legacy/mixed `sitemap.post_types` shapes are normalized before the directory CPTs are added, preserving previously selected MetaManager types
+
+## [1.0.0] - 2026-12-08
+
+### Added
+- Initial release: 11 industry listing CPTs (`mmlb_*`) with group-scoped Business Type subtypes
+- Listing Details metabox stored in `mm_schema_fields` (MetaManager convention)
+- LocalBusiness schema via MetaManager's node builder (`mm_meta_document`), self-emitted fallback without MetaManager
+- Details table with show toggles, vCard/JSON/CSV downloads, map links
+- Plugin templates: single + Menu/Grid archive cards (MM Archives setting), SiteOrigin enabled
+- MetaManager Button Styles / MM Archives settings integration with fallback defaults
+- Sitemap registration (XML + HTML) with admin-exclusion-safe tracking
+- Customizer archive-layout controls for the 11 industries

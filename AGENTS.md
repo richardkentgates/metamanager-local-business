@@ -10,9 +10,14 @@ Generic product — no site branding anywhere in the UI.
 ## Repo & distribution
 
 - Repo: `richardkentgates/metamanager-local-business` (open source)
-- **`main` only — manual install** (release zip → Plugins → Add New). NOT on
-  apt. No CI/CD workflows; `GITHUB-ACTIONS-RULES.md` promotion flow does not
-  apply here (there is nothing to promote).
+- **Branches: `dev` → `test` → `main`** with the standard promotion flow
+  (`gh workflow run "Promote to Test" --ref dev`, then
+  `gh workflow run "Promote to Main" --ref test`) — same rules as the rest of
+  the suite (`GITHUB-ACTIONS-RULES.md`; CI auto-bumps the version on every
+  dev push; pinned check-ci gates; never merge branches manually).
+- **Distribution:** the Promote to Main workflow tags the release and builds
+  the install zip (GitHub Releases) — installed manually via Plugins → Add
+  New. NOT on apt.
 - Depends on **MetaManager** at runtime with an authorized fallback mode
   (below). MetaManager is never required for activation.
 
@@ -59,5 +64,6 @@ staging or live site before release.
 
 ## Versioning
 
-Semantic versioning; bump `MMLB_VERSION` in the bootstrap and the plugin
-header together. Never re-tag broken releases — fix and bump.
+CI auto-bumps the patch version on every dev push (plugin header +
+`MMLB_VERSION` + `CHANGELOG.md`) — never edit versions manually. Never re-tag
+broken releases — fix on dev and promote again.
