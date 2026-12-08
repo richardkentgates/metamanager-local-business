@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MetaManager Local Business
  * Description: Local business directory for MetaManager — industry CPTs for business listings with LocalBusiness schema, listing details, and vCard/JSON/CSV downloads.
- * Version: 1.0.2
+ * Version: 1.0.3
  * Requires at least: 6.0
  * Requires PHP: 8.0
  * Author: Gap Creek Media
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MMLB_VERSION', '1.0.2' );
+define( 'MMLB_VERSION', '1.0.3' );
 define( 'MMLB_PATH', plugin_dir_path( __FILE__ ) );
 define( 'MMLB_URL', plugin_dir_url( __FILE__ ) );
 
