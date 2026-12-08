@@ -160,6 +160,7 @@ class MM_Local_Business_Directory {
 					),
 					'public'       => true,
 					'has_archive'  => true,
+					'show_in_nav_menus' => true,
 					'rewrite'      => array( 'slug' => $rewrite ),
 					'supports'     => array( 'title', 'editor', 'thumbnail', 'excerpt', 'page-attributes' ),
 					'menu_icon'    => 'dashicons-' . $icon,
