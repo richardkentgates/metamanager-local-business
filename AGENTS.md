@@ -1,0 +1,63 @@
+# AGENTS.md — MetaManager Local Business
+
+## Purpose
+
+Local business directory add-on for MetaManager. Industry CPTs for business
+listings (Schema.org LocalBusiness with per-industry subtype scoping),
+listing detail output, vCard/JSON/CSV downloads, and sitemap registration.
+Generic product — no site branding anywhere in the UI.
+
+## Repo & distribution
+
+- Repo: `richardkentgates/metamanager-local-business` (open source)
+- **`main` only — manual install** (release zip → Plugins → Add New). NOT on
+  apt. No CI/CD workflows; `GITHUB-ACTIONS-RULES.md` promotion flow does not
+  apply here (there is nothing to promote).
+- Depends on **MetaManager** at runtime with an authorized fallback mode
+  (below). MetaManager is never required for activation.
+
+## Coding conventions
+
+- PHP: WordPress coding standards (tabs, snake_case functions/variables,
+  PascalCase classes, docblocks on public APIs)
+- Class prefix `MM_Local_Business_`, constants `MMLB_*`, CPT slugs `mmlb_*`,
+  text domain `metamanager-local-business`
+- Security first: sanitize input, escape output, nonces on metabox saves
+- No TODO/FIXME/XXX comments in committed code
+
+## Integration contract (MetaManager)
+
+The add-on extends MetaManager through its public surfaces and never patches
+it. Keep both sides in sync when this contract changes:
+
+| Concern | Mechanism |
+|---|---|
+| Schema nodes | `mm_meta_document` filter; node additions via `MM_Schema_Types::build_node_additions()` (LocalBusiness branch) |
+| Business type taxonomy | `MM_Mod_Local::get_business_types()` at runtime; bundled snapshot (`MM_Local_Business_Fields::FALLBACK_TYPES`) in fallback mode |
+| Button style + label | `MM_Mod_Business_Contact::get_style_settings()` / `MM_Listing_Card_CSS::get_button_text()`; settings live in the `mm_meta_settings` / `mm_meta_contact_style` options (same keys MetaManager reads) |
+| Archive layout (Menu/Grid) | `MM_Customizer::get_layout()`; same option keys (`mm_meta_settings[schema][archive_layouts][<cpt>]`). Controls join the `mm_archives` Customizer section when MetaManager is active |
+| Listings storage | `mm_schema_fields` post meta + `mm_breadcrumb_label` — the same convention as the MetaManager schema CPTs |
+| Sitemaps | `MM_Local_Business_Directory::ensure_sitemap_inclusion()` adds the CPTs to `mm_meta_settings` sitemap settings once per type (`mmlb_sitemap_registered` tracks introduced slugs so admin exclusions are never overridden), then bumps `mm_sitemap_cache_ver` via `MM_Mod_Sitemap_Web::flush_sitemap_cache()` |
+
+## Fallback mode (MetaManager inactive) — authorized exception
+
+The user explicitly authorized fallback logic here (plugin dependency
+situation; the workspace no-fallbacks rule is waived for runtime dependency
+handling ONLY — never for missing configuration). Without MetaManager the
+add-on still registers the CPTs, metaboxes, schema (self-emitted LocalBusiness
+JSON-LD via `wp_head`), downloads and templates, using the bundled taxonomy
+snapshot and built-in style defaults. Saved MetaManager settings are honored
+when present. An admin notice names the mode. No silent fallbacks: the notice
+is the fail-loud surface.
+
+## Testing
+
+No test suite yet (manual-install plugin, like the roller). Minimum bar per
+change: `php -l` every PHP file, and a live probe listing (create → validate
+schema at `POST https://validator.schema.org/validate?url=…` → trash) on a
+staging or live site before release.
+
+## Versioning
+
+Semantic versioning; bump `MMLB_VERSION` in the bootstrap and the plugin
+header together. Never re-tag broken releases — fix and bump.
