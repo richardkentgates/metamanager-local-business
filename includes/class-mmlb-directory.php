@@ -172,8 +172,8 @@ class MM_Local_Business_Directory {
 
 	public static function register_menu(): void {
 		add_menu_page(
-			'Ouachita Online',
-			'Ouachita Online',
+			'MetaManager Local Business',
+			'Local Business',
 			'edit_posts',
 			'mmlb-directory',
 			array( __CLASS__, 'render_dashboard' ),
@@ -182,7 +182,7 @@ class MM_Local_Business_Directory {
 		);
 		add_submenu_page(
 			'mmlb-directory',
-			'Ouachita Online — Directory',
+			'MetaManager Local Business — Directory',
 			'Directory',
 			'edit_posts',
 			'mmlb-directory',
@@ -192,7 +192,7 @@ class MM_Local_Business_Directory {
 
 	public static function render_dashboard(): void {
 		echo '<div class="wrap">';
-		echo '<h1>Ouachita Online — Directory</h1>';
+		echo '<h1>MetaManager Local Business — Directory</h1>';
 		echo '<p>Local business listings by industry. Each industry is a listing type; entries carry a Business Type (Schema.org LocalBusiness subtype) in their schema fields.</p>';
 		echo '<table class="widefat striped"><thead><tr>';
 		echo '<th>Industry</th><th>Schema Subtypes</th><th>Listings</th><th>Actions</th>';
