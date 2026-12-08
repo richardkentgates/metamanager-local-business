@@ -24,6 +24,9 @@ require_once MMLB_PATH . 'includes/class-mmlb-directory.php';
 require_once MMLB_PATH . 'includes/class-mmlb-metabox.php';
 require_once MMLB_PATH . 'includes/class-mmlb-schema.php';
 require_once MMLB_PATH . 'includes/class-mmlb-details.php';
+require_once MMLB_PATH . 'includes/class-mmlb-updater.php';
+
+MMLB_Updater::init();
 
 add_action( 'wp_enqueue_scripts', static function () {
 	wp_register_style( 'mmlb-directory', MMLB_URL . 'assets/mmlb-directory.css', array(), MMLB_VERSION );
