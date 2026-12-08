@@ -22,39 +22,54 @@ class MM_Local_Business_Directory {
 		$slugs = MM_Local_Business_Fields::cpt_slugs();
 		$done  = (array) get_option( 'mmlb_sitemap_registered', array() );
 		$todo  = array_values( array_diff( $slugs, $done ) );
-		if ( ! $todo ) {
-			return;
-		}
 
 		$options = get_option( 'mm_meta_settings', array() );
 		if ( ! is_array( $options ) ) {
 			$options = array();
 		}
 
-		$pts = ( isset( $options['sitemap']['post_types'] ) && is_array( $options['sitemap']['post_types'] ) )
+		$pts       = ( isset( $options['sitemap']['post_types'] ) && is_array( $options['sitemap']['post_types'] ) )
 			? $options['sitemap']['post_types']
 			: array();
-		foreach ( $todo as $slug ) {
-			if ( ! array_key_exists( $slug, $pts ) ) {
-				$pts[ $slug ] = true;
+		$normalized = array();
+		foreach ( $pts as $key => $value ) {
+			if ( is_int( $key ) && is_string( $value ) && '' !== $value ) {
+				$normalized[ $value ] = true;
+			} elseif ( is_string( $key ) && '' !== $key ) {
+				$normalized[ $key ] = (bool) $value;
 			}
 		}
-		$options['sitemap']['post_types'] = $pts;
-
-		$hs     = ( isset( $options['sitemap']['html_sitemap'] ) && is_array( $options['sitemap']['html_sitemap'] ) )
-			? $options['sitemap']['html_sitemap']
-			: array();
-		$stored = ( isset( $hs['post_types'] ) && is_array( $hs['post_types'] ) )
-			? array_values( $hs['post_types'] )
-			: array();
-		$base   = $stored;
-		if ( ! $base || array( 'page', 'post' ) === $base ) {
-			$base = class_exists( 'MM_Mod_Html_Sitemap' )
-				? MM_Mod_Html_Sitemap::effective_post_types( $hs )
-				: array( 'page', 'post' );
+		foreach ( $todo as $slug ) {
+			if ( ! array_key_exists( $slug, $normalized ) ) {
+				$normalized[ $slug ] = true;
+			}
 		}
-		$hs['post_types'] = array_values( array_unique( array_merge( $base, $todo ) ) );
-		$options['sitemap']['html_sitemap'] = $hs;
+		$changed = ( $normalized !== $pts ) || ( $todo !== array() );
+		if ( $changed ) {
+			$options['sitemap']['post_types'] = $normalized;
+		}
+
+		if ( $todo ) {
+			$hs     = ( isset( $options['sitemap']['html_sitemap'] ) && is_array( $options['sitemap']['html_sitemap'] ) )
+				? $options['sitemap']['html_sitemap']
+				: array();
+			$stored = ( isset( $hs['post_types'] ) && is_array( $hs['post_types'] ) )
+				? array_values( $hs['post_types'] )
+				: array();
+			$base   = $stored;
+			if ( ! $base || array( 'page', 'post' ) === $base ) {
+				$base = class_exists( 'MM_Mod_Html_Sitemap' )
+					? MM_Mod_Html_Sitemap::effective_post_types( $hs )
+					: array( 'page', 'post' );
+			}
+			$hs['post_types'] = array_values( array_unique( array_merge( $base, $todo ) ) );
+			$options['sitemap']['html_sitemap'] = $hs;
+			$changed = true;
+		}
+
+		if ( ! $changed ) {
+			return;
+		}
 
 		if ( ! isset( $options['schema'] ) ) {
 			$options['schema'] = array();
