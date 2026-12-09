@@ -16,10 +16,11 @@ class MM_Local_Business_Directory {
 		add_filter( 'siteorigin_panels_post_types', array( __CLASS__, 'add_siteorigin_post_types' ) );
 		add_filter( 'template_include', array( __CLASS__, 'load_template' ) );
 		add_action( 'pre_get_posts', array( __CLASS__, 'order_archives' ) );
+		add_filter( 'theme_page_templates', array( __CLASS__, 'register_page_template' ) );
 	}
 
 	public static function ensure_sitemap_inclusion(): void {
-		$slugs = MM_Local_Business_Fields::cpt_slugs();
+		$slugs = MM_Local_Business_Fields::all_cpts();
 		$done  = (array) get_option( 'mmlb_sitemap_registered', array() );
 		$todo  = array_values( array_diff( $slugs, $done ) );
 
@@ -126,6 +127,32 @@ class MM_Local_Business_Directory {
 				)
 			);
 		}
+
+		foreach ( MM_Local_Business_Fields::LISTING_CPTS as $slug => $config ) {
+			$label = $config[1];
+
+			$wp_customize->add_setting(
+				"mm_meta_settings[schema][archive_layouts][{$slug}]",
+				array(
+					'default'           => 'menu',
+					'type'              => 'option',
+					'capability'        => 'manage_options',
+					'sanitize_callback' => array( __CLASS__, 'sanitize_layout' ),
+				)
+			);
+
+			$wp_customize->add_control(
+				"mmlb_archives_layout_{$slug}",
+				array(
+					'label'       => "{$label} Archive Layout",
+					'section'     => $section,
+					'settings'    => array( 'default' => "mm_meta_settings[schema][archive_layouts][{$slug}]" ),
+					'type'        => 'select',
+					'choices'     => $layouts,
+					'description' => 'Choose how ' . strtolower( $label ) . ' archive pages display their listings.',
+				)
+			);
+		}
 	}
 
 	public static function sanitize_layout( $value ): string {
@@ -157,6 +184,37 @@ class MM_Local_Business_Directory {
 						'search_items'       => 'Search ' . $label,
 						'not_found'          => 'No ' . $label . ' listings found',
 						'not_found_in_trash' => 'No ' . $label . ' listings found in Trash',
+					),
+					'public'       => true,
+					'has_archive'  => true,
+					'show_in_nav_menus' => true,
+					'rewrite'      => array( 'slug' => $rewrite ),
+					'supports'     => array( 'title', 'editor', 'thumbnail', 'excerpt', 'page-attributes' ),
+					'menu_icon'    => 'dashicons-' . $icon,
+					'show_in_rest' => true,
+					'show_in_menu' => 'mmlb-directory',
+				)
+			);
+		}
+
+		// Business-listing CPTs (moved from MetaManager core) — identical
+		// registration to the plugin's (rewrite slugs businesses/organizations),
+		// so every existing URL keeps working.
+		foreach ( MM_Local_Business_Fields::LISTING_CPTS as $slug => $config ) {
+			list( $schema_type, $short_label, $rewrite, $icon ) = $config;
+
+			register_post_type(
+				$slug,
+				array(
+					'labels'       => array(
+						'name'               => $short_label,
+						'singular_name'      => $schema_type,
+						'add_new_item'       => 'Add New ' . $schema_type,
+						'edit_item'          => 'Edit ' . $schema_type,
+						'view_item'          => 'View ' . $schema_type,
+						'search_items'       => 'Search ' . $short_label,
+						'not_found'          => 'No ' . $short_label . ' found',
+						'not_found_in_trash' => 'No ' . $short_label . ' found in Trash',
 					),
 					'public'       => true,
 					'has_archive'  => true,
@@ -219,12 +277,33 @@ class MM_Local_Business_Directory {
 			);
 		}
 
+		foreach ( MM_Local_Business_Fields::LISTING_CPTS as $slug => $config ) {
+			list( $schema_type, $short_label, , $icon ) = $config;
+			$count     = wp_count_posts( $slug );
+			$published = $count->publish ?? 0;
+			$sub_count = 'mm_business' === $slug
+				? max( 0, count( MM_Local_Business_Fields::all_subtype_options() ) - 1 )
+				: 4;
+			$edit_link = admin_url( 'edit.php?post_type=' . $slug );
+			$new_link  = admin_url( 'post-new.php?post_type=' . $slug );
+
+			printf(
+				'<tr><td><span class="dashicons dashicons-%s" style="vertical-align:middle"></span> <strong>%s</strong></td><td>%d</td><td>%d</td><td><a href="%s" class="button button-small">View All</a> <a href="%s" class="button button-small button-primary">Add New</a></td></tr>',
+				esc_attr( $icon ),
+				esc_html( $short_label ),
+				(int) $sub_count,
+				(int) $published,
+				esc_url( $edit_link ),
+				esc_url( $new_link )
+			);
+		}
+
 		echo '</tbody></table>';
 		echo '</div>';
 	}
 
 	public static function add_siteorigin_post_types( array $post_types ): array {
-		foreach ( MM_Local_Business_Fields::cpt_slugs() as $slug ) {
+		foreach ( MM_Local_Business_Fields::all_cpts() as $slug ) {
 			if ( ! in_array( $slug, $post_types, true ) ) {
 				$post_types[] = $slug;
 			}
@@ -242,7 +321,7 @@ class MM_Local_Business_Directory {
 			$current = array( 'page', 'post' );
 		}
 		$changed = false;
-		foreach ( MM_Local_Business_Fields::cpt_slugs() as $slug ) {
+		foreach ( MM_Local_Business_Fields::all_cpts() as $slug ) {
 			if ( ! in_array( $slug, $current, true ) ) {
 				$current[] = $slug;
 				$changed   = true;
@@ -254,8 +333,59 @@ class MM_Local_Business_Directory {
 		}
 	}
 
+	public static function register_page_template( array $templates ): array {
+		$templates['mmlb-directory'] = 'Directory';
+		return $templates;
+	}
+
+	/**
+	 * Ensure the Directory page exists with the directory template — the
+	 * same non-duplicating pattern as MetaManager's page generator: a page
+	 * already owning the template or the slug is left untouched.
+	 */
+	public static function ensure_directory_page(): int {
+		$existing = get_posts( array(
+			'post_type'      => 'page',
+			'meta_key'       => '_wp_page_template',
+			'meta_value'     => 'mmlb-directory',
+			'post_status'    => 'any',
+			'numberposts'    => 1,
+		) );
+		if ( ! empty( $existing ) ) {
+			return (int) $existing[0]->ID;
+		}
+
+		$by_slug = get_posts( array(
+			'post_type'   => 'page',
+			'name'        => 'directory',
+			'post_status' => 'any',
+			'numberposts' => 1,
+		) );
+		if ( ! empty( $by_slug ) ) {
+			return (int) $by_slug[0]->ID;
+		}
+
+		$page_id = wp_insert_post( array(
+			'post_type'    => 'page',
+			'post_title'   => 'Directory',
+			'post_name'    => 'directory',
+			'post_content' => '',
+			'post_status'  => 'publish',
+		) );
+		if ( is_int( $page_id ) && $page_id > 0 ) {
+			update_post_meta( $page_id, '_wp_page_template', 'mmlb-directory' );
+		}
+		return $page_id;
+	}
+
 	public static function load_template( string $template ): string {
-		$slugs = MM_Local_Business_Fields::cpt_slugs();
+		if ( is_singular( 'page' ) && 'mmlb-directory' === get_page_template_slug() ) {
+			$tpl = MMLB_PATH . 'templates/page-mmlb-directory.php';
+			if ( file_exists( $tpl ) ) {
+				return $tpl;
+			}
+		}
+		$slugs = MM_Local_Business_Fields::all_cpts();
 		foreach ( $slugs as $slug ) {
 			if ( is_singular( $slug ) ) {
 				$tpl = MMLB_PATH . 'templates/single-mmlb-listing.php';
@@ -292,6 +422,7 @@ class MM_Local_Business_Directory {
 	public static function activate(): void {
 		self::register_post_types();
 		self::ensure_sitemap_inclusion();
+		self::ensure_directory_page();
 		flush_rewrite_rules();
 	}
 

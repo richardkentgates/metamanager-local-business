@@ -9,7 +9,40 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 
 
+## [1.0.8] - 2026-12-09
 
+### Changed
+- Auto-incremented version from 1.0.7 to 1.0.8
+## [1.0.7] - 2026-12-09
+
+### Changed
+- Auto-incremented version from 1.0.6 to 1.0.7
+## [Unreleased]
+
+### Added
+- **`mm_business` + `mm_organization` listing CPTs moved here from MetaManager
+  core** (added to core 2026-11-12; the add-on is the exclusive owner of
+  business listings). Identical registration (rewrite slugs `businesses` /
+  `organizations` — URLs unchanged), field sets, metaboxes, schema output
+  (`build_listing_additions()` — core's former LocalBusiness/Organization
+  branches), downloads (`mm_vcard`/`mm_json`/`mm_csv` aliases keep old links
+  working), and templates route to the generic listing templates. The
+  Directory screen, Directory page, Customizer layouts, sitemap registration,
+  and SiteOrigin enablement cover all listing CPTs.
+- Automated Directory page (`templates/page-mmlb-directory.php`): links to
+  every industry CPT archive in Directory-screen order with full archive
+  URLs. Registered as a page template (`theme_page_templates`) and routed
+  via `template_include`; `ensure_directory_page()` keeps it present on
+  activation using MetaManager's non-duplicating page-generator pattern.
+
+
+
+
+
+## [1.0.6] - 2026-12-09
+
+### Changed
+- Auto-incremented version from 1.0.5 to 1.0.6
 ## [1.0.5] - 2026-12-08
 
 ### Changed

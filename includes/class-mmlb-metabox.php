@@ -12,7 +12,7 @@ class MM_Local_Business_Metabox {
 	}
 
 	public static function add_meta_boxes(): void {
-		foreach ( MM_Local_Business_Fields::cpt_slugs() as $slug ) {
+		foreach ( MM_Local_Business_Fields::all_cpts() as $slug ) {
 			add_meta_box(
 				'oua_schema_fields',
 				'Listing Details',

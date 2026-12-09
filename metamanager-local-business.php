@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MetaManager Local Business
  * Description: Local business directory for MetaManager — industry CPTs for business listings with LocalBusiness schema, listing details, and vCard/JSON/CSV downloads.
- * Version: 1.0.5
+ * Version: 1.0.8
  * Requires at least: 6.0
  * Requires PHP: 8.0
  * Author: Gap Creek Media
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MMLB_VERSION', '1.0.5' );
+define( 'MMLB_VERSION', '1.0.8' );
 define( 'MMLB_PATH', plugin_dir_path( __FILE__ ) );
 define( 'MMLB_URL', plugin_dir_url( __FILE__ ) );
 
@@ -31,7 +31,7 @@ MMLB_Updater::init();
 add_action( 'wp_enqueue_scripts', static function () {
 	wp_register_style( 'mmlb-directory', MMLB_URL . 'assets/mmlb-directory.css', array(), MMLB_VERSION );
 
-	$on_listing = is_singular( MM_Local_Business_Fields::cpt_slugs() ) || is_post_type_archive( MM_Local_Business_Fields::cpt_slugs() );
+	$on_listing = is_singular( MM_Local_Business_Fields::all_cpts() ) || is_post_type_archive( MM_Local_Business_Fields::all_cpts() );
 	if ( $on_listing ) {
 		wp_enqueue_style( 'mmlb-directory' );
 		$selectors = array( '.mmlb-detail-download' );
