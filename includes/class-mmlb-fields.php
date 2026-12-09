@@ -21,20 +21,20 @@ class MM_Local_Business_Fields {
 	];
 
 	/**
-	 * Business-listing CPTs (mm_business, mm_organization) — moved from the
+	 * Business-listing CPTs (mm_localbusiness, mm_organization) — moved from the
 	 * MetaManager plugin (added there 2026-11-12 for directory listings; the
 	 * add-on is the exclusive owner of business listings). config: schema
 	 * type, short label, rewrite slug, dashicon — same registration the
 	 * plugin used, so every URL is unchanged.
 	 */
 	public const LISTING_CPTS = [
-		'mm_business'     => [ 'LocalBusiness', 'Businesses',    'businesses',    'store' ],
+		'mm_localbusiness' => [ 'LocalBusiness', 'Local Businesses', 'local-businesses', 'store' ],
 		'mm_organization' => [ 'Organization',  'Organizations', 'organizations', 'groups' ],
 	];
 
 	public static function listing_fields(): array {
 		return [
-			'mm_business' => [
+			'mm_localbusiness' => [
 				[
 					'key'         => 'business_type',
 					'label'       => 'Business Type',
@@ -272,7 +272,7 @@ class MM_Local_Business_Fields {
 		return array_merge( self::cpt_slugs(), self::listing_slugs() );
 	}
 
-	/** All LocalBusiness subtypes flattened — the mm_business type selector. */
+	/** All LocalBusiness subtypes flattened — the mm_localbusiness type selector. */
 	public static function all_subtype_options(): array {
 		$options = [ '' => '— LocalBusiness (general) —' ];
 		$types   = self::metamanager_available() ? MM_Mod_Local::get_business_types() : self::FALLBACK_TYPES;

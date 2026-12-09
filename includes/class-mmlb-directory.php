@@ -159,10 +159,8 @@ class MM_Local_Business_Directory {
 	/**
 	 * Pages outrank the listing CPTs at colliding paths. WordPress matches
 	 * pages through a catch-all pagename rule at the END of the rewrite
-	 * array, so the CPT rewrites (businesses/organizations/...) shadow pages
-	 * with the same slug — the Businesses page at /businesses/ and its
-	 * Directory child at /businesses/directory/ both 404'd behind the
-	 * mm_business rules. Page arrangement is the site owner's; their pages
+	 * array, so the CPT rewrites (local-businesses/organizations/...) shadow
+	 * pages with the same slug. Page arrangement is the site owner's; their pages
 	 * serve at their slugs. Injects explicit page rules at the front of the
 	 * array for every page whose path root collides with one of our CPT
 	 * rewrites.
@@ -241,7 +239,7 @@ class MM_Local_Business_Directory {
 		}
 
 		// Business-listing CPTs (moved from MetaManager core) — identical
-		// registration to the plugin's (rewrite slugs businesses/organizations),
+		// registration shape (rewrite slugs local-businesses/organizations),
 		// so every existing URL keeps working.
 		foreach ( MM_Local_Business_Fields::LISTING_CPTS as $slug => $config ) {
 			list( $schema_type, $short_label, $rewrite, $icon ) = $config;
@@ -324,7 +322,7 @@ class MM_Local_Business_Directory {
 			list( $schema_type, $short_label, , $icon ) = $config;
 			$count     = wp_count_posts( $slug );
 			$published = $count->publish ?? 0;
-			$sub_count = 'mm_business' === $slug
+			$sub_count = 'mm_localbusiness' === $slug
 				? max( 0, count( MM_Local_Business_Fields::all_subtype_options() ) - 1 )
 				: 4;
 			$edit_link = admin_url( 'edit.php?post_type=' . $slug );

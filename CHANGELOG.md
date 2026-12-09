@@ -29,10 +29,16 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - Auto-incremented version from 1.0.6 to 1.0.7
 ## [Unreleased]
 
+### Changed
+- The listing CPT modeled on LocalBusiness is named for its schema:
+  `mm_localbusiness`, label "Local Businesses", rewrite `local-businesses`.
+  The former name claimed a schema type that does not exist
+  (schema.org/LocalBusiness is the type — https://schema.org/LocalBusiness).
+
 ### Added
-- **`mm_business` + `mm_organization` listing CPTs moved here from MetaManager
+- **`mm_localbusiness` + `mm_organization` listing CPTs moved here from MetaManager
   core** (added to core 2026-11-12; the add-on is the exclusive owner of
-  business listings). Identical registration (rewrite slugs `businesses` /
+  business listings). Identical registration (rewrite slugs `local-businesses` /
   `organizations` — URLs unchanged), field sets, metaboxes, schema output
   (`build_listing_additions()` — core's former LocalBusiness/Organization
   branches), downloads (`mm_vcard`/`mm_json`/`mm_csv` aliases keep old links

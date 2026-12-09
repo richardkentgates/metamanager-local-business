@@ -4,7 +4,7 @@
 
 Local business directory add-on for MetaManager. Owns **every business-listing
 CPT**: the 11 industry CPTs (`mmlb_*`, Schema.org LocalBusiness with
-per-industry subtype scoping) plus `mm_business` (Businesses) and
+per-industry subtype scoping) plus `mm_localbusiness` (Businesses) and
 `mm_organization` (Organizations) — moved here from MetaManager core
 (2026-12-09; they were wrongly placed in core on 2026-11-12). Listing detail
 output, vCard/JSON/CSV downloads, and sitemap registration. MetaManager core
@@ -32,8 +32,8 @@ in the UI.
   PascalCase classes, docblocks on public APIs)
 - Class prefix `MM_Local_Business_`, constants `MMLB_*`, text domain
   `metamanager-local-business`. Industry CPT slugs are `mmlb_*`; the moved
-  listing CPTs keep their existing slugs `mm_business` / `mm_organization`
-  and rewrite slugs `businesses` / `organizations` (URLs must never change)
+  listing CPTs keep their existing slugs `mm_localbusiness` / `mm_organization`
+  and rewrite slugs `local-businesses` / `organizations` (URLs must never change)
 - Security first: sanitize input, escape output, nonces on metabox saves
 - No TODO/FIXME/XXX comments in committed code
 
@@ -48,7 +48,7 @@ it. Keep both sides in sync when this contract changes:
 | Business type taxonomy | `MM_Mod_Local::get_business_types()` at runtime; bundled snapshot (`MM_Local_Business_Fields::FALLBACK_TYPES`) in fallback mode |
 | Button style + label | `MM_Mod_Business_Contact::get_style_settings()` / `MM_Listing_Card_CSS::get_button_text()`; settings live in the `mm_meta_settings` / `mm_meta_contact_style` options (same keys MetaManager reads) |
 | Archive layout (Menu/Grid) | `MM_Customizer::get_layout()`; same option keys (`mm_meta_settings[schema][archive_layouts][<cpt>]`). Controls join the `mm_archives` Customizer section when MetaManager is active |
-| Listings storage | `mm_schema_fields` post meta + `mm_breadcrumb_label` — the same convention as the MetaManager schema CPTs. Field sets: `MM_Local_Business_Fields::listing_fields()` (mm_business/mm_organization) and the industry GROUPS fields |
+| Listings storage | `mm_schema_fields` post meta + `mm_breadcrumb_label` — the same convention as the MetaManager schema CPTs. Field sets: `MM_Local_Business_Fields::listing_fields()` (mm_localbusiness/mm_organization) and the industry GROUPS fields |
 | Download URLs | `mmlb_vcard` / `mmlb_json` / `mmlb_csv` query args, plus `mm_vcard` / `mm_json` / `mm_csv` aliases so links generated before the move keep working |
 | Sitemaps | `MM_Local_Business_Directory::ensure_sitemap_inclusion()` adds the CPTs to `mm_meta_settings` sitemap settings once per type (`mmlb_sitemap_registered` tracks introduced slugs so admin exclusions are never overridden), then bumps `mm_sitemap_cache_ver` via `MM_Mod_Sitemap_Web::flush_sitemap_cache()` |
 

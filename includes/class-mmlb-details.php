@@ -73,7 +73,7 @@ class MM_Local_Business_Details {
 		}
 
 		// Downloads belong to LocalBusiness-type listings (industry CPTs +
-		// mm_business). Organization listings never offered them before the
+		// mm_localbusiness). Organization listings never offered them before the
 		// move and have no show_* toggles — keep that.
 		$links = array();
 		if ( 'mm_organization' !== $post->post_type && '1' === ( $saved['business_show_vcard'] ?? '1' ) ) {

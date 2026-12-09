@@ -145,7 +145,7 @@ class MM_Local_Business_Schema {
 	/**
 	 * Per-post schema field additions for the listing CPTs — moved verbatim
 	 * from MetaManager core's MM_Schema_Types::build_node_additions() (the
-	 * LocalBusiness + Organization branches), so mm_business/mm_organization
+	 * LocalBusiness + Organization branches), so mm_localbusiness/mm_organization
 	 * output is identical to what the plugin produced before the move.
 	 */
 	private static function build_listing_additions( array $fields, string $type ): array {
