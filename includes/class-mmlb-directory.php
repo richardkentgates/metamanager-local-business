@@ -255,6 +255,12 @@ class MM_Local_Business_Directory {
 	}
 
 	public static function load_template( string $template ): string {
+		if ( is_singular( 'page' ) && 'mmlb-directory' === get_page_template_slug() ) {
+			$tpl = MMLB_PATH . 'templates/page-mmlb-directory.php';
+			if ( file_exists( $tpl ) ) {
+				return $tpl;
+			}
+		}
 		$slugs = MM_Local_Business_Fields::cpt_slugs();
 		foreach ( $slugs as $slug ) {
 			if ( is_singular( $slug ) ) {
