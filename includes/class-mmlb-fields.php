@@ -21,209 +21,18 @@ class MM_Local_Business_Fields {
 	];
 
 	/**
-	 * Business-listing CPTs (mm_business, mm_organization) — moved from the
-	 * MetaManager plugin (added there 2026-11-12 for directory listings; the
-	 * add-on is the exclusive owner of business listings). config: schema
-	 * type, short label, rewrite slug, dashicon — same registration the
-	 * plugin used, so every URL is unchanged.
+	 * Non-industry listing CPT moved from the MetaManager plugin (added there
+	 * 2026-11-12; the add-on is the exclusive owner of listings). config:
+	 * schema type, short label, rewrite slug, dashicon. The former
+	 * mm_localbusiness catch-all was removed — every LocalBusiness subtype
+	 * already belongs to one of the 11 industry groups.
 	 */
 	public const LISTING_CPTS = [
-		'mm_business'     => [ 'LocalBusiness', 'Businesses',    'businesses',    'store' ],
-		'mm_organization' => [ 'Organization',  'Organizations', 'organizations', 'groups' ],
+		'mm_organization' => [ 'Organization', 'Organizations', 'organizations', 'groups' ],
 	];
 
 	public static function listing_fields(): array {
 		return [
-			'mm_business' => [
-				[
-					'key'         => 'business_type',
-					'label'       => 'Business Type',
-					'type'        => 'select',
-					'options'     => self::all_subtype_options(),
-					'description' => 'The most specific Schema.org LocalBusiness subtype.',
-				],
-				[
-					'key'         => 'business_email',
-					'label'       => 'Email',
-					'type'        => 'email',
-				],
-				[
-					'key'         => 'business_telephone',
-					'label'       => 'Telephone',
-					'type'        => 'tel',
-				],
-				[
-					'key'         => 'business_street',
-					'label'       => 'Street Address',
-					'type'        => 'text',
-				],
-				[
-					'key'         => 'business_city',
-					'label'       => 'City',
-					'type'        => 'text',
-				],
-				[
-					'key'         => 'business_state',
-					'label'       => 'State',
-					'type'        => 'text',
-				],
-				[
-					'key'         => 'business_zip',
-					'label'       => 'ZIP Code',
-					'type'        => 'text',
-				],
-				[
-					'key'         => 'business_country',
-					'label'       => 'Country',
-					'type'        => 'text',
-				],
-				[
-					'key'         => 'business_lat',
-					'label'       => 'Latitude',
-					'type'        => 'text',
-				],
-				[
-					'key'         => 'business_lng',
-					'label'       => 'Longitude',
-					'type'        => 'text',
-				],
-				[
-					'key'         => 'business_location_type',
-					'label'       => 'Location Type',
-					'type'        => 'select',
-					'options'     => [
-											'brick_and_mortar' => 'Brick & Mortar',
-											'service_area'     => 'Service Area (no exact coordinates)',
-											'none'             => 'None (online only)',
-										],
-					'description' => 'Controls address/geo visibility in schema and detail output.',
-				],
-				[
-					'key'         => 'business_url',
-					'label'       => 'Website',
-					'type'        => 'url',
-				],
-				[
-					'key'         => 'business_price_range',
-					'label'       => 'Price Range',
-					'type'        => 'select',
-					'options'     => [
-											''    => '— Not specified —',
-											'$'   => '$ — Inexpensive',
-											'$$'  => '$$ — Moderate',
-											'$$$' => '$$$ — Upscale',
-											'$$$$' => '$$$$ — Premium',
-										],
-				],
-				[
-					'key'         => 'business_payment_accepted',
-					'label'       => 'Payment Accepted',
-					'type'        => 'text',
-					'description' => 'Comma-separated.',
-				],
-				[
-					'key'         => 'business_hours',
-					'label'       => 'Opening Hours',
-					'type'        => 'text',
-					'description' => 'Schema.org openingHours syntax.',
-				],
-				[
-					'key'         => 'business_service_areas',
-					'label'       => 'Service Areas',
-					'type'        => 'text',
-					'description' => 'Comma-separated.',
-				],
-				[
-					'key'         => 'business_booking_link',
-					'label'       => 'Booking Link',
-					'type'        => 'url',
-				],
-				[
-					'key'         => 'business_booking_link_label',
-					'label'       => 'Booking Link Label',
-					'type'        => 'text',
-				],
-				[
-					'key'         => 'business_founding_date',
-					'label'       => 'Founding Date',
-					'type'        => 'text',
-				],
-				[
-					'key'         => 'business_number_of_employees',
-					'label'       => 'Number of Employees',
-					'type'        => 'text',
-				],
-				[
-					'key'         => 'business_show_phone',
-					'label'       => 'Show Phone',
-					'type'        => 'select',
-					'options'     => [],
-					'description' => 'Display phone in the detail output.',
-				],
-				[
-					'key'         => 'business_show_email',
-					'label'       => 'Show Email',
-					'type'        => 'select',
-					'options'     => [],
-					'description' => 'Display email in the detail output.',
-				],
-				[
-					'key'         => 'business_show_vcard',
-					'label'       => 'Show vCard Download',
-					'type'        => 'select',
-					'options'     => [],
-					'description' => 'Offer .vcf download in the detail output.',
-				],
-				[
-					'key'         => 'business_show_json',
-					'label'       => 'Show JSON Download',
-					'type'        => 'select',
-					'options'     => [],
-					'description' => 'Offer JSON download in the detail output.',
-				],
-				[
-					'key'         => 'business_show_csv',
-					'label'       => 'Show CSV Download',
-					'type'        => 'select',
-					'options'     => [],
-					'description' => 'Offer CSV download in the detail output.',
-				],
-				[
-					'key'         => 'business_facebook',
-					'label'       => 'Facebook',
-					'type'        => 'url',
-				],
-				[
-					'key'         => 'business_instagram',
-					'label'       => 'Instagram',
-					'type'        => 'url',
-				],
-				[
-					'key'         => 'business_linkedin',
-					'label'       => 'LinkedIn',
-					'type'        => 'url',
-				],
-				[
-					'key'         => 'business_youtube',
-					'label'       => 'YouTube',
-					'type'        => 'url',
-				],
-				[
-					'key'         => 'business_twitter',
-					'label'       => 'Twitter / X',
-					'type'        => 'url',
-				],
-				[
-					'key'         => 'business_bluesky',
-					'label'       => 'Bluesky',
-					'type'        => 'url',
-				],
-				[
-					'key'         => 'business_pinterest',
-					'label'       => 'Pinterest',
-					'type'        => 'url',
-				],
-			],
 			'mm_organization' => [
 				[
 					'key'         => 'org_type',
@@ -267,21 +76,9 @@ class MM_Local_Business_Fields {
 		return array_keys( self::LISTING_CPTS );
 	}
 
-	/** Every listing CPT this add-on owns: the 11 industries, then Businesses, then Organizations. */
+	/** Every listing CPT this add-on owns: the 11 industries, then Organizations. */
 	public static function all_cpts(): array {
 		return array_merge( self::cpt_slugs(), self::listing_slugs() );
-	}
-
-	/** All LocalBusiness subtypes flattened — the mm_business type selector. */
-	public static function all_subtype_options(): array {
-		$options = [ '' => '— LocalBusiness (general) —' ];
-		$types   = self::metamanager_available() ? MM_Mod_Local::get_business_types() : self::FALLBACK_TYPES;
-		foreach ( $types as $members ) {
-			foreach ( $members as $slug => $label ) {
-				$options[ $slug ] = $label;
-			}
-		}
-		return $options;
 	}
 
 	public static function metamanager_available(): bool {

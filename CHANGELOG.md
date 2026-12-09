@@ -12,6 +12,16 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 
 
+
+
+## [1.0.13] - 2026-12-09
+
+### Changed
+- Auto-incremented version from 1.0.12 to 1.0.13
+## [1.0.12] - 2026-12-09
+
+### Changed
+- Auto-incremented version from 1.0.11 to 1.0.12
 ## [1.0.11] - 2026-12-09
 
 ### Changed
@@ -34,16 +44,27 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - Auto-incremented version from 1.0.6 to 1.0.7
 ## [Unreleased]
 
+### Removed
+- The catch-all LocalBusiness listing CPT (formerly `mm_business`, renamed
+  `mm_localbusiness`). Every LocalBusiness subtype already belongs to one of
+  the 11 industry groups — General is the catch-all — so the extra type was
+  a duplicate that only produced an empty archive and collided with pages at
+  the `businesses` URL slug. `mm_organization` and the 11 industry CPTs are
+  unaffected. On sites that ran it, clean the stale option keys
+  (`mm_meta_settings` sitemap/archive_layouts, `mmlb_sitemap_registered`,
+  `siteorigin_panels_settings` post-types) and trash orphan draft posts.
+
 ### Added
-- **`mm_business` + `mm_organization` listing CPTs moved here from MetaManager
+- **`mm_organization` listing CPT moved here from MetaManager
   core** (added to core 2026-11-12; the add-on is the exclusive owner of
-  business listings). Identical registration (rewrite slugs `businesses` /
-  `organizations` — URLs unchanged), field sets, metaboxes, schema output
-  (`build_listing_additions()` — core's former LocalBusiness/Organization
-  branches), downloads (`mm_vcard`/`mm_json`/`mm_csv` aliases keep old links
-  working), and templates route to the generic listing templates. The
-  Directory screen, Directory page, Customizer layouts, sitemap registration,
-  and SiteOrigin enablement cover all listing CPTs.
+  listings). Identical registration (rewrite slug `organizations` — URL
+  unchanged), field set, metabox, schema output
+  (`build_listing_additions()` — core's former Organization branch;
+  LocalBusiness branch serves the industries), downloads (`mm_vcard`/
+  `mm_json`/`mm_csv` aliases keep old links working), and templates route
+  to the generic listing templates. The Directory screen, Directory page,
+  Customizer layouts, sitemap registration, and SiteOrigin enablement cover
+  all listing CPTs.
 - Automated Directory page (`templates/page-mmlb-directory.php`): links to
   every industry CPT archive in Directory-screen order with full archive
   URLs. Registered as a page template (`theme_page_templates`) and routed
