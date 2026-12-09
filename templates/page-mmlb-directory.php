@@ -21,14 +21,21 @@ get_header();
 
 	<div class="entry-content">
 		<ul class="mmlb-directory-list">
-			<?php foreach ( MM_Local_Business_Fields::GROUPS as $group => $config ) :
-				list( $slug, $label ) = $config;
+			<?php
+			$labels = array();
+			foreach ( MM_Local_Business_Fields::GROUPS as $config ) {
+				$labels[ $config[0] ] = $config[1];
+			}
+			foreach ( MM_Local_Business_Fields::LISTING_CPTS as $slug => $config ) {
+				$labels[ $slug ] = $config[1];
+			}
+			foreach ( MM_Local_Business_Fields::all_cpts() as $slug ) :
 				$url = get_post_type_archive_link( $slug );
 				if ( ! $url ) {
 					continue;
 				}
 				?>
-				<li><a href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( $label ); ?></a></li>
+				<li><a href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( $labels[ $slug ] ?? $slug ); ?></a></li>
 			<?php endforeach; ?>
 		</ul>
 	</div>

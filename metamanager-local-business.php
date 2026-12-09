@@ -31,7 +31,7 @@ MMLB_Updater::init();
 add_action( 'wp_enqueue_scripts', static function () {
 	wp_register_style( 'mmlb-directory', MMLB_URL . 'assets/mmlb-directory.css', array(), MMLB_VERSION );
 
-	$on_listing = is_singular( MM_Local_Business_Fields::cpt_slugs() ) || is_post_type_archive( MM_Local_Business_Fields::cpt_slugs() );
+	$on_listing = is_singular( MM_Local_Business_Fields::all_cpts() ) || is_post_type_archive( MM_Local_Business_Fields::all_cpts() );
 	if ( $on_listing ) {
 		wp_enqueue_style( 'mmlb-directory' );
 		$selectors = array( '.mmlb-detail-download' );

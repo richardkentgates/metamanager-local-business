@@ -72,14 +72,17 @@ class MM_Local_Business_Details {
 			$rows = preg_replace( '/<div class="mmlb-detail-row"><dt>Email<\/dt>.*?<\/div>/s', '', $rows );
 		}
 
+		// Downloads belong to LocalBusiness-type listings (industry CPTs +
+		// mm_business). Organization listings never offered them before the
+		// move and have no show_* toggles — keep that.
 		$links = array();
-		if ( '1' === ( $saved['business_show_vcard'] ?? '1' ) ) {
+		if ( 'mm_organization' !== $post->post_type && '1' === ( $saved['business_show_vcard'] ?? '1' ) ) {
 			$links[] = '<a class="mmlb-detail-download" href="' . esc_url( add_query_arg( 'mmlb_vcard', $post_id, get_permalink( $post_id ) ) ) . '">Download vCard (.vcf)</a>';
 		}
-		if ( '1' === ( $saved['business_show_json'] ?? '1' ) ) {
+		if ( 'mm_organization' !== $post->post_type && '1' === ( $saved['business_show_json'] ?? '1' ) ) {
 			$links[] = '<a class="mmlb-detail-download" href="' . esc_url( add_query_arg( 'mmlb_json', $post_id, get_permalink( $post_id ) ) ) . '">Download JSON</a>';
 		}
-		if ( '1' === ( $saved['business_show_csv'] ?? '1' ) ) {
+		if ( 'mm_organization' !== $post->post_type && '1' === ( $saved['business_show_csv'] ?? '1' ) ) {
 			$links[] = '<a class="mmlb-detail-download" href="' . esc_url( add_query_arg( 'mmlb_csv', $post_id, get_permalink( $post_id ) ) ) . '">Download CSV</a>';
 		}
 
@@ -107,7 +110,8 @@ class MM_Local_Business_Details {
 	}
 
 	public static function maybe_serve_download(): void {
-		foreach ( array( 'mmlb_vcard' => 'vcard', 'mmlb_json' => 'json', 'mmlb_csv' => 'csv' ) as $param => $kind ) {
+		// mm_* aliases: download URLs the plugin generated before the move.
+		foreach ( array( 'mmlb_vcard' => 'vcard', 'mmlb_json' => 'json', 'mmlb_csv' => 'csv', 'mm_vcard' => 'vcard', 'mm_json' => 'json', 'mm_csv' => 'csv' ) as $param => $kind ) {
 			if ( ! isset( $_GET[ $param ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
 				continue;
 			}

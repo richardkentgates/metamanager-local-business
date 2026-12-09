@@ -15,7 +15,7 @@ class MM_Local_Business_Schema {
 	}
 
 	public static function inject_nodes( array $data, $context ): array {
-		if ( ! is_singular( MM_Local_Business_Fields::cpt_slugs() ) ) {
+		if ( ! is_singular( MM_Local_Business_Fields::all_cpts() ) ) {
 			return $data;
 		}
 		$post = get_post();
@@ -27,9 +27,15 @@ class MM_Local_Business_Schema {
 		$fields = get_post_meta( $post->ID, 'mm_schema_fields', true );
 		$fields = is_array( $fields ) ? $fields : array();
 
+		// mm_organization nodes are Organization (own @id fragment); every
+		// other listing CPT is a LocalBusiness or one of its subtypes. The
+		// @ids match the ones the plugin produced before the move.
+		$type    = 'mm_organization' === $post->post_type ? 'Organization' : 'LocalBusiness';
+		$id_frag = strtolower( $type );
+
 		$node = array(
-			'@type'            => 'LocalBusiness',
-			'@id'              => $url . '#localbusiness',
+			'@type'            => $type,
+			'@id'              => $url . '#' . $id_frag,
 			'url'              => $url,
 			'name'             => get_the_title( $post ),
 			'mainEntityOfPage' => array( '@id' => $url . '#webpage' ),
@@ -48,17 +54,19 @@ class MM_Local_Business_Schema {
 			$logo_meta = wp_get_attachment_metadata( $thumb_id );
 			if ( $logo_url ) {
 				$node['image'] = array( '@id' => $url . '#primaryimage' );
-				$node['logo']  = array(
-					'@type'  => 'ImageObject',
-					'url'    => $logo_url,
-					'width'  => $logo_meta['width'] ?? null,
-					'height' => $logo_meta['height'] ?? null,
-				);
+				if ( 'LocalBusiness' === $type ) {
+					$node['logo'] = array(
+						'@type'  => 'ImageObject',
+						'url'    => $logo_url,
+						'width'  => $logo_meta['width'] ?? null,
+						'height' => $logo_meta['height'] ?? null,
+					);
+				}
 			}
 		}
 
 		if ( ! empty( $fields ) ) {
-			$additions = MM_Schema_Types::build_node_additions( $fields, 'LocalBusiness' );
+			$additions = self::build_listing_additions( $fields, $type );
 			if ( ! empty( $additions ) ) {
 				$node = array_merge( $node, $additions );
 			}
@@ -71,7 +79,7 @@ class MM_Local_Business_Schema {
 		foreach ( $data['schema'] as $i => $existing ) {
 			$existing_id = $existing['@id'] ?? '';
 			if ( $existing_id === $url . '#webpage' ) {
-				$data['schema'][ $i ]['mainEntity'] = array( '@id' => $url . '#localbusiness' );
+				$data['schema'][ $i ]['mainEntity'] = array( '@id' => $url . '#' . $id_frag );
 			}
 		}
 
@@ -79,7 +87,7 @@ class MM_Local_Business_Schema {
 	}
 
 	public static function emit_fallback_jsonld(): void {
-		if ( ! is_singular( MM_Local_Business_Fields::cpt_slugs() ) ) {
+		if ( ! is_singular( MM_Local_Business_Fields::all_cpts() ) ) {
 			return;
 		}
 		$post = get_post();
@@ -91,9 +99,12 @@ class MM_Local_Business_Schema {
 		$fields = get_post_meta( $post->ID, 'mm_schema_fields', true );
 		$fields = is_array( $fields ) ? $fields : array();
 
+		$type    = 'mm_organization' === $post->post_type ? 'Organization' : 'LocalBusiness';
+		$id_frag = strtolower( $type );
+
 		$node = array(
-			'@type'            => 'LocalBusiness',
-			'@id'              => $url . '#localbusiness',
+			'@type'            => $type,
+			'@id'              => $url . '#' . $id_frag,
 			'url'              => $url,
 			'name'             => get_the_title( $post ),
 			'mainEntityOfPage' => array( '@type' => 'WebPage', '@id' => $url ),
@@ -109,21 +120,167 @@ class MM_Local_Business_Schema {
 			$logo_url  = wp_get_attachment_image_url( $thumb_id, 'full' );
 			$logo_meta = wp_get_attachment_metadata( $thumb_id );
 			if ( $logo_url ) {
-				$node['logo'] = array(
-					'@type'  => 'ImageObject',
-					'url'    => $logo_url,
-					'width'  => $logo_meta['width'] ?? null,
-					'height' => $logo_meta['height'] ?? null,
-				);
+				if ( 'LocalBusiness' === $type ) {
+					$node['logo'] = array(
+						'@type'  => 'ImageObject',
+						'url'    => $logo_url,
+						'width'  => $logo_meta['width'] ?? null,
+						'height' => $logo_meta['height'] ?? null,
+					);
+				}
 			}
 		}
 
-		$node = array_merge( $node, self::build_localbusiness_additions( $fields ) );
+		$additions = in_array( $post->post_type, MM_Local_Business_Fields::listing_slugs(), true )
+			? self::build_listing_additions( $fields, $type )
+			: self::build_localbusiness_additions( $fields );
+		$node = array_merge( $node, $additions );
 		$node = self::apply_location_gating( $node, $fields );
 
 		echo "\n<script type=\"application/ld+json\">\n";
 		echo wp_json_encode( array( '@context' => 'https://schema.org', '@graph' => array( $node ) ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 		echo "\n</script>\n";
+	}
+
+	/**
+	 * Per-post schema field additions for the listing CPTs — moved verbatim
+	 * from MetaManager core's MM_Schema_Types::build_node_additions() (the
+	 * LocalBusiness + Organization branches), so mm_business/mm_organization
+	 * output is identical to what the plugin produced before the move.
+	 */
+	private static function build_listing_additions( array $fields, string $type ): array {
+		/** @var array<string, mixed> $out */
+		$out = [];
+
+		$str = static function ( string $key ) use ( $fields ): string {
+			return trim( $fields[ $key ] ?? '' );
+		};
+
+
+		// ── LocalBusiness ────────────────────────────────────────────────────
+		if ( 'LocalBusiness' === $type ) {
+			// Subtype override (LocalBusiness hierarchy). The generic node's
+			// @type is LocalBusiness; a selected subtype replaces it while the
+			// @id stays '#localbusiness' so cross-references remain stable.
+			$subtype = $str( 'business_type' );
+			if ( $subtype ) {
+				$out['@type'] = $subtype;
+			}
+			// Structured PostalAddress from individual fields.
+			$street  = $str( 'business_street' );
+			$city    = $str( 'business_city' );
+			$state   = $str( 'business_state' );
+			$zip     = $str( 'business_zip' );
+			$country = $str( 'business_country' );
+			if ( $street || $city || $state || $zip || $country ) {
+				$addr = [ '@type' => 'PostalAddress' ];
+				if ( $street )  { $addr['streetAddress']   = $street; }
+				if ( $city )    { $addr['addressLocality']  = $city; }
+				if ( $state )   { $addr['addressRegion']    = $state; }
+				if ( $zip )     { $addr['postalCode']       = $zip; }
+				if ( $country ) { $addr['addressCountry']   = $country; }
+				$out['address'] = $addr;
+			}
+			if ( $str( 'business_telephone' ) ) {
+				$out['telephone'] = $str( 'business_telephone' );
+			}
+			$biz_email = sanitize_email( $str( 'business_email' ) );
+			if ( $biz_email ) {
+				$out['email'] = $biz_email;
+			}
+			$biz_url = esc_url_raw( $str( 'business_url' ) );
+			if ( $biz_url ) {
+				$out['url'] = $biz_url;
+			}
+			if ( $str( 'business_price_range' ) ) {
+				$out['priceRange'] = $str( 'business_price_range' );
+			}
+			if ( $str( 'business_hours' ) ) {
+				$out['openingHours'] = $str( 'business_hours' );
+			}
+			$lat = $str( 'business_lat' );
+			$lng = $str( 'business_lng' );
+			if ( $lat && $lng && is_numeric( $lat ) && is_numeric( $lng ) ) {
+				$out['geo'] = [ '@type' => 'GeoCoordinates', 'latitude' => (float) $lat, 'longitude' => (float) $lng ];
+			}
+			// areaServed from comma-separated service areas.
+			$areas_raw = $str( 'business_service_areas' );
+			if ( $areas_raw ) {
+				$areas = array_map( 'trim', explode( ',', $areas_raw ) );
+				$areas = array_filter( $areas );
+				if ( count( $areas ) === 1 ) {
+					$out['areaServed'] = [ '@type' => 'City', 'name' => $areas[0] ];
+				} elseif ( $areas ) {
+					$out['areaServed'] = array_map( fn( $a ) => [ '@type' => 'City', 'name' => $a ], array_values( $areas ) );
+				}
+			}
+			if ( $str( 'business_payment_accepted' ) ) {
+				$out['paymentAccepted'] = $str( 'business_payment_accepted' );
+			}
+			// Social profiles → sameAs.
+			$same_as = [];
+			foreach ( [ 'facebook', 'instagram', 'linkedin', 'youtube', 'twitter', 'bluesky', 'pinterest' ] as $network ) {
+				$social_url = esc_url_raw( $str( 'business_' . $network ) );
+				if ( $social_url ) {
+					$same_as[] = $social_url;
+				}
+			}
+			if ( $same_as ) {
+				$out['sameAs'] = $same_as;
+			}
+			// Booking link → ReserveAction potentialAction.
+			$booking = esc_url_raw( $str( 'business_booking_link' ) );
+			if ( $booking ) {
+				$out['potentialAction'] = [
+					'@type'  => 'ReserveAction',
+					'target' => [
+						'@type'           => 'EntryPoint',
+						'urlTemplate'     => $booking,
+						'actionPlatform'  => [
+							'http://schema.org/DesktopWebPlatform',
+							'http://schema.org/MobileWebPlatform',
+						],
+					],
+					'reservationFor' => [
+						'@type' => 'Service',
+						'name'  => sanitize_text_field( $str( 'business_booking_link_label' ) ?: 'Book Now' ),
+					],
+				];
+			}
+			if ( $str( 'business_founding_date' ) ) {
+				$out['foundingDate'] = $str( 'business_founding_date' );
+			}
+			if ( $str( 'business_number_of_employees' ) ) {
+				$out['numberOfEmployees'] = $str( 'business_number_of_employees' );
+			}
+		}
+
+		// ── Organization ─────────────────────────────────────────────────────
+		if ( 'Organization' === $type ) {
+			// Subtype override (NGO, GovernmentOrganization, …). @id stays
+			// '#organization' — careful: the site-level Business Profile node
+			// also uses #organization; per-post @ids use the post URL, so the
+			// fragment only collides on the site root. Acceptable and stable.
+			$subtype = $str( 'org_type' );
+			if ( $subtype ) {
+				$out['@type'] = $subtype;
+			}
+			if ( $str( 'org_address' ) ) {
+				$out['address'] = $str( 'org_address' );
+			}
+			if ( $str( 'org_telephone' ) ) {
+				$out['telephone'] = $str( 'org_telephone' );
+			}
+			$org_url = esc_url_raw( $str( 'org_url' ) );
+			if ( $org_url ) {
+				$out['url'] = $org_url;
+			}
+			if ( $str( 'org_area_served' ) ) {
+				$areas = array_map( 'trim', explode( ',', $str( 'org_area_served' ) ) );
+				$out['areaServed'] = count( $areas ) === 1 ? $areas[0] : array_values( $areas );
+			}
+		}
+		return $out;
 	}
 
 	private static function apply_location_gating( array $node, array $fields ): array {
