@@ -15,6 +15,7 @@ class MM_Local_Business_Directory {
 		add_action( 'customize_register', array( __CLASS__, 'customize_register' ), 40 );
 		add_filter( 'siteorigin_panels_post_types', array( __CLASS__, 'add_siteorigin_post_types' ) );
 		add_filter( 'template_include', array( __CLASS__, 'load_template' ) );
+		add_filter( 'rewrite_rules_array', array( __CLASS__, 'promote_page_rules' ) );
 		add_action( 'pre_get_posts', array( __CLASS__, 'order_archives' ) );
 		add_filter( 'theme_page_templates', array( __CLASS__, 'register_page_template' ) );
 	}
@@ -153,6 +154,43 @@ class MM_Local_Business_Directory {
 				)
 			);
 		}
+	}
+
+	/**
+	 * Pages outrank the listing CPTs at colliding paths. Without this the
+	 * CPT rewrites (businesses/organizations/...) shadow pages with the same
+	 * slug — e.g. the Businesses page at /businesses/ and its Directory child
+	 * at /businesses/directory/ both 404'd behind the mm_business rules.
+	 * Page arrangement is the site owner's; their pages serve at their slugs.
+	 *
+	 * @param array $rules Rewrite rules.
+	 * @return array Rules with matching page rules moved to the front.
+	 */
+	public static function promote_page_rules( array $rules ): array {
+		$collide = array();
+		foreach ( MM_Local_Business_Fields::GROUPS as $config ) {
+			$collide[ $config[2] ] = true;
+		}
+		foreach ( MM_Local_Business_Fields::LISTING_CPTS as $config ) {
+			$collide[ $config[2] ] = true;
+		}
+
+		$promoted = array();
+		$rest     = array();
+		foreach ( $rules as $pattern => $query ) {
+			$promote = false;
+			if ( preg_match( '/(?:\?|&)pagename=([^&]+)/', $query, $m ) ) {
+				$path  = rawurldecode( $m[1] );
+				$first = explode( '/', $path, 2 );
+				$promote = isset( $collide[ $first[0] ] );
+			}
+			if ( $promote ) {
+				$promoted[ $pattern ] = $query;
+			} else {
+				$rest[ $pattern ] = $query;
+			}
+		}
+		return $promoted + $rest;
 	}
 
 	public static function sanitize_layout( $value ): string {
