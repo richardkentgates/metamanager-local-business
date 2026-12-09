@@ -28,7 +28,7 @@ class MM_Local_Business_Schema {
 		$fields = is_array( $fields ) ? $fields : array();
 
 		// mm_organization nodes are Organization (own @id fragment); every
-		// other listing CPT is a LocalBusiness or one of its subtypes. The
+		// industry listing CPT is a LocalBusiness or one of its subtypes. The
 		// @ids match the ones the plugin produced before the move.
 		$type    = 'mm_organization' === $post->post_type ? 'Organization' : 'LocalBusiness';
 		$id_frag = strtolower( $type );
@@ -145,7 +145,7 @@ class MM_Local_Business_Schema {
 	/**
 	 * Per-post schema field additions for the listing CPTs — moved verbatim
 	 * from MetaManager core's MM_Schema_Types::build_node_additions() (the
-	 * LocalBusiness + Organization branches), so mm_localbusiness/mm_organization
+	 * LocalBusiness + Organization branches), so the listing types
 	 * output is identical to what the plugin produced before the move.
 	 */
 	private static function build_listing_additions( array $fields, string $type ): array {

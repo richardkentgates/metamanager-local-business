@@ -238,7 +238,7 @@ class MM_Local_Business_Directory {
 			);
 		}
 
-		// Business-listing CPTs (moved from MetaManager core) — identical
+		// Non-industry listing CPTs (moved from MetaManager core) — identical
 		// registration shape (rewrite slugs local-businesses/organizations),
 		// so every existing URL keeps working.
 		foreach ( MM_Local_Business_Fields::LISTING_CPTS as $slug => $config ) {
@@ -322,9 +322,7 @@ class MM_Local_Business_Directory {
 			list( $schema_type, $short_label, , $icon ) = $config;
 			$count     = wp_count_posts( $slug );
 			$published = $count->publish ?? 0;
-			$sub_count = 'mm_localbusiness' === $slug
-				? max( 0, count( MM_Local_Business_Fields::all_subtype_options() ) - 1 )
-				: 4;
+			$sub_count = 4;
 			$edit_link = admin_url( 'edit.php?post_type=' . $slug );
 			$new_link  = admin_url( 'post-new.php?post_type=' . $slug );
 
