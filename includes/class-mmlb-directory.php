@@ -16,6 +16,7 @@ class MM_Local_Business_Directory {
 		add_filter( 'siteorigin_panels_post_types', array( __CLASS__, 'add_siteorigin_post_types' ) );
 		add_filter( 'template_include', array( __CLASS__, 'load_template' ) );
 		add_action( 'pre_get_posts', array( __CLASS__, 'order_archives' ) );
+		add_filter( 'theme_page_templates', array( __CLASS__, 'register_page_template' ) );
 	}
 
 	public static function ensure_sitemap_inclusion(): void {
@@ -254,6 +255,51 @@ class MM_Local_Business_Directory {
 		}
 	}
 
+	public static function register_page_template( array $templates ): array {
+		$templates['mmlb-directory'] = 'Directory';
+		return $templates;
+	}
+
+	/**
+	 * Ensure the Directory page exists with the directory template — the
+	 * same non-duplicating pattern as MetaManager's page generator: a page
+	 * already owning the template or the slug is left untouched.
+	 */
+	public static function ensure_directory_page(): int {
+		$existing = get_posts( array(
+			'post_type'      => 'page',
+			'meta_key'       => '_wp_page_template',
+			'meta_value'     => 'mmlb-directory',
+			'post_status'    => 'any',
+			'numberposts'    => 1,
+		) );
+		if ( ! empty( $existing ) ) {
+			return (int) $existing[0]->ID;
+		}
+
+		$by_slug = get_posts( array(
+			'post_type'   => 'page',
+			'name'        => 'directory',
+			'post_status' => 'any',
+			'numberposts' => 1,
+		) );
+		if ( ! empty( $by_slug ) ) {
+			return (int) $by_slug[0]->ID;
+		}
+
+		$page_id = wp_insert_post( array(
+			'post_type'    => 'page',
+			'post_title'   => 'Directory',
+			'post_name'    => 'directory',
+			'post_content' => '',
+			'post_status'  => 'publish',
+		) );
+		if ( is_int( $page_id ) && $page_id > 0 ) {
+			update_post_meta( $page_id, '_wp_page_template', 'mmlb-directory' );
+		}
+		return $page_id;
+	}
+
 	public static function load_template( string $template ): string {
 		if ( is_singular( 'page' ) && 'mmlb-directory' === get_page_template_slug() ) {
 			$tpl = MMLB_PATH . 'templates/page-mmlb-directory.php';
@@ -298,6 +344,7 @@ class MM_Local_Business_Directory {
 	public static function activate(): void {
 		self::register_post_types();
 		self::ensure_sitemap_inclusion();
+		self::ensure_directory_page();
 		flush_rewrite_rules();
 	}
 

@@ -7,6 +7,15 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [Unreleased]
+
+### Added
+- Automated Directory page (`templates/page-mmlb-directory.php`): links to
+  every industry CPT archive in Directory-screen order with full archive
+  URLs. Registered as a page template (`theme_page_templates`) and routed
+  via `template_include`; `ensure_directory_page()` keeps it present on
+  activation using MetaManager's non-duplicating page-generator pattern.
+
 
 
 
