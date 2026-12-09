@@ -157,11 +157,15 @@ class MM_Local_Business_Directory {
 	}
 
 	/**
-	 * Pages outrank the listing CPTs at colliding paths. Without this the
-	 * CPT rewrites (businesses/organizations/...) shadow pages with the same
-	 * slug — e.g. the Businesses page at /businesses/ and its Directory child
-	 * at /businesses/directory/ both 404'd behind the mm_business rules.
-	 * Page arrangement is the site owner's; their pages serve at their slugs.
+	 * Pages outrank the listing CPTs at colliding paths. WordPress matches
+	 * pages through a catch-all pagename rule at the END of the rewrite
+	 * array, so the CPT rewrites (businesses/organizations/...) shadow pages
+	 * with the same slug — the Businesses page at /businesses/ and its
+	 * Directory child at /businesses/directory/ both 404'd behind the
+	 * mm_business rules. Page arrangement is the site owner's; their pages
+	 * serve at their slugs. Injects explicit page rules at the front of the
+	 * array for every page whose path root collides with one of our CPT
+	 * rewrites.
 	 *
 	 * @param array $rules Rewrite rules.
 	 * @return array Rules with matching page rules moved to the front.
@@ -176,21 +180,22 @@ class MM_Local_Business_Directory {
 		}
 
 		$promoted = array();
-		$rest     = array();
-		foreach ( $rules as $pattern => $query ) {
-			$promote = false;
-			if ( preg_match( '/(?:\?|&)pagename=([^&]+)/', $query, $m ) ) {
-				$path  = rawurldecode( $m[1] );
-				$first = explode( '/', $path, 2 );
-				$promote = isset( $collide[ $first[0] ] );
+		foreach ( get_pages( array( 'post_status' => 'publish' ) ) as $page ) {
+			$path = get_page_uri( $page );
+			if ( ! $path ) {
+				continue;
 			}
-			if ( $promote ) {
-				$promoted[ $pattern ] = $query;
-			} else {
-				$rest[ $pattern ] = $query;
+			$first = explode( '/', $path, 2 );
+			if ( ! isset( $collide[ $first[0] ] ) ) {
+				continue;
+			}
+			$pattern = str_replace( '/', '/?', $path ) . '/?$';
+			if ( ! isset( $rules[ $pattern ] ) ) {
+				$promoted[ $pattern ] = 'index.php?pagename=' . $path;
 			}
 		}
-		return $promoted + $rest;
+
+		return $promoted + $rules;
 	}
 
 	public static function sanitize_layout( $value ): string {
