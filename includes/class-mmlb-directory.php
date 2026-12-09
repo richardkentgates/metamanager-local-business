@@ -189,7 +189,7 @@ class MM_Local_Business_Directory {
 			if ( ! isset( $collide[ $first[0] ] ) ) {
 				continue;
 			}
-			$pattern = str_replace( '/', '/?', $path ) . '/?$';
+			$pattern = $path . '/?$';
 			if ( ! isset( $rules[ $pattern ] ) ) {
 				$promoted[ $pattern ] = 'index.php?pagename=' . $path;
 			}
