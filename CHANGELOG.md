@@ -15,6 +15,11 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 
 
+
+## [1.0.15] - 2026-12-10
+
+### Changed
+- Auto-incremented version from 1.0.14 to 1.0.15
 ## [1.0.14] - 2026-12-10
 
 ### Changed
@@ -48,6 +53,11 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 ### Changed
 - Auto-incremented version from 1.0.6 to 1.0.7
 ## [Unreleased]
+
+### Fixed
+- Button Styles: hover color no longer paints every button in its regular
+  state — the `:hover` suffix now lands on every selector of the comma
+  list, not just the last one (same for `:focus`).
 
 ### Added
 - Tag support on every listing CPT (the 11 industries + Organizations):

@@ -103,10 +103,20 @@ class MM_Local_Business_Settings {
 			if ( ! $hover_bg && ! $hover_text ) {
 				$hover_parts[] = 'opacity:0.88';
 			}
-			$css .= "{$selector}:hover{" . implode( ';', $hover_parts ) . ";text-decoration:none;}\n";
+			// Suffix every selector of the comma list — appending to the list
+			// as a whole only tags the last entry, so the un-suffixed selectors
+			// match in their normal state and the hover color wins as the
+			// regular background.
+			$hover_sel = implode( ',', array_map( static function ( $sel ) {
+				return $sel . ':hover';
+			}, explode( ',', $selector ) ) );
+			$css .= "{$hover_sel}{" . implode( ';', $hover_parts ) . ";text-decoration:none;}\n";
 		}
 
-		$css .= "{$selector}:focus{outline:none;}\n";
+		$focus_sel = implode( ',', array_map( static function ( $sel ) {
+			return $sel . ':focus';
+		}, explode( ',', $selector ) ) );
+		$css .= "{$focus_sel}{outline:none;}\n";
 		return $css;
 	}
 
