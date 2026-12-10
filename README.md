@@ -5,7 +5,7 @@ WordPress plugin — a local business directory add-on for [MetaManager](https:/
 ## Requirements
 
 - WordPress 6.0+, PHP 8.0+
-- **MetaManager** (active) — the directory extends it. With MetaManager active the plugin reads and obeys its settings: the **Button Styles** page (label + colors, radius, padding, font, border, shadow, hover) and the **MM Archives** archive layout (Menu / Grid) per industry, and reuses its schema node builder and sitemap machinery. The directory CPTs are registered into the MetaManager sitemaps (XML + HTML) automatically.
+- **MetaManager** (active) — the directory extends it. With MetaManager active the plugin reads and obeys its settings: the **Button Styles** page (label + colors, radius, padding, font, border, shadow, hover) and the **MM Archives** archive layout (Menu / Grid / Vertical) per industry, and reuses its schema node builder and sitemap machinery. The directory CPTs are registered into the MetaManager sitemaps (XML + HTML) automatically.
 
 **Fallback mode (MetaManager not active):** the plugin degrades gracefully — listings, CPTs, metaboxes, schema (self-emitted LocalBusiness JSON-LD), downloads and templates keep working. Subtype options fall back to a bundled copy of the LocalBusiness taxonomy; button/archive styling falls back to built-in defaults (saved MetaManager settings are still honored if present). An admin notice names the mode.
 
