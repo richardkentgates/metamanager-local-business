@@ -39,6 +39,13 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - Auto-incremented version from 1.0.6 to 1.0.7
 ## [Unreleased]
 
+### Added
+- Tag support on every listing CPT (the 11 industries + Organizations):
+  `tags` in `supports` plus `register_taxonomy_for_object_type( 'post_tag',
+  ... )` — per WordPress core source the taxonomy attachment is what powers
+  the Tags UI (core's own `post` type does not declare a `tags` support
+  flag); tagged posts appear in that tag's archive.
+
 ### Removed
 - The catch-all LocalBusiness listing CPT (formerly `mm_business`, renamed
   `mm_localbusiness`). Every LocalBusiness subtype already belongs to one of

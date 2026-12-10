@@ -230,12 +230,13 @@ class MM_Local_Business_Directory {
 					'has_archive'  => true,
 					'show_in_nav_menus' => true,
 					'rewrite'      => array( 'slug' => $rewrite ),
-					'supports'     => array( 'title', 'editor', 'thumbnail', 'excerpt', 'page-attributes' ),
+					'supports'     => array( 'title', 'editor', 'thumbnail', 'excerpt', 'page-attributes', 'tags' ),
 					'menu_icon'    => 'dashicons-' . $icon,
 					'show_in_rest' => true,
 					'show_in_menu' => 'mmlb-directory',
 				)
 			);
+			register_taxonomy_for_object_type( 'post_tag', $slug );
 		}
 
 		// Non-industry listing CPTs (moved from MetaManager core) — identical
@@ -261,12 +262,13 @@ class MM_Local_Business_Directory {
 					'has_archive'  => true,
 					'show_in_nav_menus' => true,
 					'rewrite'      => array( 'slug' => $rewrite ),
-					'supports'     => array( 'title', 'editor', 'thumbnail', 'excerpt', 'page-attributes' ),
+					'supports'     => array( 'title', 'editor', 'thumbnail', 'excerpt', 'page-attributes', 'tags' ),
 					'menu_icon'    => 'dashicons-' . $icon,
 					'show_in_rest' => true,
 					'show_in_menu' => 'mmlb-directory',
 				)
 			);
+			register_taxonomy_for_object_type( 'post_tag', $slug );
 		}
 	}
 
