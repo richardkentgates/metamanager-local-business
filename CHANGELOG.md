@@ -44,6 +44,11 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - Auto-incremented version from 1.0.6 to 1.0.7
 ## [Unreleased]
 
+### Fixed
+- Button Styles: hover color no longer paints every button in its regular
+  state — the `:hover` suffix now lands on every selector of the comma
+  list, not just the last one (same for `:focus`).
+
 ### Added
 - Tag support on every listing CPT (the 11 industries + Organizations):
   `tags` in `supports` plus `register_taxonomy_for_object_type( 'post_tag',
