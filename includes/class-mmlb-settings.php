@@ -57,7 +57,7 @@ class MM_Local_Business_Settings {
 		}
 		$settings = self::option_array( 'mm_meta_settings' );
 		$layout   = (string) ( $settings['schema']['archive_layouts'][ $cpt ] ?? 'menu' );
-		return in_array( $layout, array( 'menu', 'grid' ), true ) ? $layout : 'menu';
+		return in_array( $layout, array( 'menu', 'grid', 'vertical' ), true ) ? $layout : 'menu';
 	}
 
 	public static function button_css( string ...$selectors ): string {

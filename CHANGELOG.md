@@ -55,6 +55,10 @@ Versioning follows [Semantic Versioning](https://semver.org/).
   list, not just the last one (same for `:focus`).
 
 ### Added
+- Third archive layout **Vertical** in the Customizer (MM Archives section):
+  the Menu card stacked — image on top, then details, description, and
+  button below. Choices, sanitizers, and both CSS files (MetaManager active
+  and fallback) cover `vertical`.
 - Tag support on every listing CPT (the 11 industries + Organizations):
   `tags` in `supports` plus `register_taxonomy_for_object_type( 'post_tag',
   ... )` — per WordPress core source the taxonomy attachment is what powers

@@ -99,8 +99,9 @@ class MM_Local_Business_Directory {
 		}
 
 		$layouts = array(
-			'menu' => 'Menu Layout',
-			'grid' => 'Grid Layout',
+			'menu'     => 'Menu Layout',
+			'grid'     => 'Grid Layout',
+			'vertical' => 'Vertical Layout',
 		);
 
 		foreach ( MM_Local_Business_Fields::GROUPS as $group => $config ) {
@@ -197,7 +198,7 @@ class MM_Local_Business_Directory {
 	}
 
 	public static function sanitize_layout( $value ): string {
-		return in_array( $value, array( 'menu', 'grid' ), true ) ? $value : 'menu';
+		return in_array( $value, array( 'menu', 'grid', 'vertical' ), true ) ? $value : 'menu';
 	}
 
 	public static function maybe_flush_rewrites(): void {
